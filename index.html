@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Moro Projects - مشاريع مورو</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><polygon points=%2250,5 95,95 5,95%22 fill=%22%23ff6f61%22/></svg>">
+<style>
+:root{
+  --accent: #010101a5b2c3;
+  --glass: rgba(5, 5, 5, 0.06);
+  --text: #ffffff;
+  --muted: rgba(233,238,246,0.7);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:"Segoe UI",Tahoma,Arial;
+  background:#c36e13;
+  color:var(--text);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* full-screen canvas background */
+#bg{position:fixed;inset:0;z-index:0}
+
+/* center content */
+.container{
+  position:relative;
+  z-index:5;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px;
+  flex-direction:column;
+  gap:28px;
+  text-align:center;
+}
+
+/* logo triangle */
+.logo{
+  width:96px;height:96px;border-radius:16px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#fffefd41,#07070747 60%);
+  box-shadow:0 8px 30px rgba(0,0,0,0.6), inset 0 -6px 18px rgba(255,255,255,0.08);
+  transform:rotate(18deg);
+}
+.logo svg{width:62px;height:62px;transform:rotate(-18deg)}
+
+/* heading */
+h1{margin:0;font-size:28px;letter-spacing:0.6px}
+.subtitle{color:var(--muted);font-size:14px}
+
+/* buttons grid */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;
+  width:min(860px,92%);
+  margin-top:6px;
+}
+.btn{
+  background:linear-gradient(180deg, rgba(0, 0, 0, 0)), rgba(0, 0, 0, 0);
+  border:1px solid rgb(0, 0, 0);
+  padding:14px 12px;
+  border-radius:12px;
+  text-align:center;
+  cursor:pointer;
+  user-select:none;
+  transition:transform .16s ease, box-shadow .16s ease;
+  display:flex;flex-direction:column;gap:6px;align-items:center;
+}
+.btn:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(0,0,0,0.6)}
+.btn .title{font-weight:600}
+.btn .meta{font-size:12px;color:var(--muted)}
+
+/* footer / contact */
+.footer{
+  display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px;margin-top:6px;
+}
+.link{
+  color:var(--text);
+  text-decoration:none;
+  font-weight:600;
+  padding:8px 12px;border-radius:9px;
+  background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent);
+  border:1px solid rgba(255,255,255,0.03);
+}
+
+/* price badge */
+.badge{background:rgba(0,0,0,0.35);padding:6px 8px;border-radius:999px;font-weight:700;font-size:12px;color:#ffd2a1}
+
+/* small responsive tweaks */
+@media (max-width:520px){
+  h1{font-size:20px}
+  .container{padding:20px;gap:18px}
+  .logo{width:72px;height:72px}
+}
+
+/* accessibility focus */
+.btn:focus{outline:3px solid rgba(255,111,97,0.16)}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<div class="container" role="main" aria-label="Moro Projects">
+  <div class="logo" title="Moro logo (مثلث)">
+    <!-- simple SVG triangle -->
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <polygon points="50,8 94,92 6,92" fill="#ec2715" opacity="0.95"/>
+    </svg>
+  </div>
+
+  <h1>Moro : مكتبة مشاريع برمجية</h1>
+  <div class="subtitle">مشاريع متنوعة (مواقع، أدوات، سكربتات) تواصل عبر تليجرام: <a class="link" href="https://t.me/Vp_xv" target="_blank" rel="noreferrer">@CHAT</a></div>
+
+  <div class="grid" id="buttons" role="list">
+    <!-- buttons will be inserted by JS -->
+  </div>
+
+  <div class="footer" aria-hidden="false">
+    <div>قناة المشاريع:</div>
+    <a class="link" href="https://t.me/For_Omar_Nux" target="_blank" rel="noreferrer">@CANNEL</a>
+    <div style="flex:1"></div>
+    <div class="badge">مطور: moro</div>
+  </div>
+</div>
+
+<script>
+// --- Animated triangular background (canvas) ---
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let w, h, ratio;
+function resize(){
+  ratio = window.devicePixelRatio || 1;
+  w = window.innerWidth;
+  h = window.innerHeight;
+  canvas.width = Math.round(w * ratio);
+  canvas.height = Math.round(h * ratio);
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+class Triangle {
+  constructor(){
+    this.reset();
+  }
+  reset(){
+    this.x = Math.random()*w;
+    this.y = Math.random()*h;
+    this.size = 20 + Math.random()*120;
+    this.rotation = Math.random()*Math.PI*2;
+    this.speed = 0.15 + Math.random()*0.7;
+    this.vx = Math.cos(this.rotation)*this.speed;
+    this.vy = Math.sin(this.rotation)*this.speed*0.6;
+    this.hue = 180 + Math.random()*160;
+    this.alpha = 0.08 + Math.random()*0.25;
+    this.twist = (Math.random()-0.5)*0.02;
+  }
+  step(){
+    this.x += this.vx;
+    this.y += this.vy;
+    this.rotation += this.twist;
+    if(this.x < -200 || this.x > w+200 || this.y < -200 || this.y > h+200) this.reset();
+  }
+  draw(ctx){
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rotation);
+    const s = this.size;
+    ctx.beginPath();
+    ctx.moveTo(0, -s*0.6);
+    ctx.lineTo(-s*0.9, s*0.6);
+    ctx.lineTo(s*0.9, s*0.6);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(-s, -s, s, s);
+    g.addColorStop(0, `hsla(${this.hue},85%,60%,${this.alpha})`);
+    g.addColorStop(1, `hsla(${(this.hue+40)%360},70%,55%,${this.alpha*0.9})`);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+const tris = [];
+for(let i=0;i<32;i++) tris.push(new Triangle());
+
+function animate(){
+  ctx.clearRect(0,0,w,h);
+  // subtle vignette/backdrop
+  ctx.fillStyle = "rgba(10,12,20,0.35)";
+  ctx.fillRect(0,0,w,h);
+  for(const t of tris){ t.step(); t.draw(ctx); }
+  requestAnimationFrame(animate);
+}
+animate();
+
+// --- Buttons: 11 projects ---
+const projects = [
+  {id:1, title:"اداة متطورة من nmap", meta:"Onmap Tool (Omap Vip)", price:"0 ج.م", file:"projects/اداة_اونماب.zip"},
+  {id:2, title:"موقع لايم جليتش", meta:"Lime Glitch Wepsit (Project)", price:"0 ج.م", file:"projects/Lime Glitch.zip"},
+  {id:3, title:"موقع اسود للتقنية", meta:"Wepsit Black Tocnolgy (Project)", price:"200 ج.م", file:"projects/فاضي يا اذكى اخواتك.zip"},
+  {id:4, title:"ملف بوت صيدلية تعليمية", meta:"Bot Saydaly in Telegram", price:"0 ج.م", file:"projects/Sydaly.zip"},
+  {id:5, title:"موقع مورو ثلاثي الابعاد", meta:"Moro Wepsit 3D (Project)", price:"0 ج.م", file:"3D MOROJECT.zip"},
+  {id:6, title:"مؤسستك للاستشارات القانونية", meta:"Mossastak Qanon (Project)", price:"0 ج.م", file:"projects/moassastak_website.zip"},
+  {id:7, title:"اداة نقل الملف تلقائيا", meta:"Mover Tool Auto (Project)", price:"0 ج.م", file:"projects/omar_mover_tool.zip"},
+];
+
+const grid = document.getElementById('buttons');
+projects.forEach(p=>{
+  const b = document.createElement('button');
+  b.className='btn';
+  b.setAttribute('role','listitem');
+  b.innerHTML = `<div class="title">${p.title}</div><div class="meta">${p.meta}</div>` + (p.price? `<div class="badge">${p.price}</div>` : '');
+  b.addEventListener('click',()=> {
+    // start download
+    const a = document.createElement('a');
+    a.href = p.file;
+    a.download = p.file.split('/').pop();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+  grid.appendChild(b);
+});
+
+// Accessibility: keyboard support
+grid.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    const idx = Array.from(grid.children).indexOf(document.activeElement);
+    if(idx>=0) grid.children[idx].click();
+  }
+});
+// make buttons focusable
+Array.from(document.getElementsByClassName('btn')).forEach(b=>b.tabIndex=0);
+
+</script>
+</body>
+</html>
